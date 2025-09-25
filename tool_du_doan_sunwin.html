@@ -1,0 +1,97 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8">
+  <title>Tool Dự Đoán Tài Xỉu - SunWin</title>
+  <style>
+    body { font-family: Arial, sans-serif; background: #f0f9ff; color: #003366; padding: 20px; }
+    h1 { color: #0066cc; }
+    .container { max-width: 800px; margin: auto; background: white; padding: 20px; border-radius: 12px; box-shadow: 0 4px 10px rgba(0,0,0,0.1);}
+    input, button { padding: 10px; margin: 5px 0; border-radius: 8px; border: 1px solid #ccc; }
+    button { background: #0066cc; color: white; cursor: pointer; }
+    button:hover { background: #004d99; }
+    table { width: 100%; border-collapse: collapse; margin-top: 20px; }
+    th, td { border: 1px solid #ddd; padding: 8px; text-align: center; }
+    th { background: #0066cc; color: white; }
+    tr:nth-child(even) { background: #f9f9f9; }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Tool Dự Đoán Tài Xỉu (SunWin)</h1>
+    <p>Nhập mã phiên (7–9 chữ số) để phân tích theo nhiều phương pháp:</p>
+    <input type="text" id="roundInput" placeholder="Nhập mã phiên, ví dụ 2813946">
+    <button onclick="analyze()">Phân tích</button>
+    <div id="results"></div>
+  </div>
+
+  <script>
+    // Hàm tính tổng chữ số
+    function sumDigits(numStr) {
+      return numStr.split("").reduce((s, d) => s + parseInt(d), 0);
+    }
+
+    // Hàm đếm số nguyên tố
+    function isPrime(n) {
+      if (n < 2) return false;
+      for (let i = 2; i <= Math.sqrt(n); i++) if (n % i === 0) return false;
+      return true;
+    }
+
+    function analyze() {
+      const input = document.getElementById("roundInput").value.trim();
+      if (!/^\d{7,9}$/.test(input)) {
+        alert("Vui lòng nhập mã phiên 7–9 số!");
+        return;
+      }
+
+      const digits = input.split("").map(Number);
+      const total = sumDigits(input);
+      const lastDigit = digits[digits.length - 1];
+      const lastTwo = parseInt(input.slice(-2));
+
+      const methods = [];
+
+      // 1. Parity số cuối
+      methods.push(["Parity Last Digit", lastDigit % 2 ? "Tài" : "Xỉu"]);
+
+      // 2. Tổng chữ số Mod 2
+      methods.push(["Sum Mod 2", total % 2 ? "Tài" : "Xỉu"]);
+
+      // 3. Fold Mod 16
+      methods.push(["Fold Mod 16", total % 16 >= 8 ? "Tài" : "Xỉu"]);
+
+      // 4. Tổng 2 số cuối
+      methods.push(["Last Two Sum Parity", ((Math.floor(lastTwo/10)+ lastTwo%10) % 2) ? "Tài" : "Xỉu"]);
+
+      // 5. Sum Mod 10
+      methods.push(["Sum Mod 10", total % 10 >= 5 ? "Tài" : "Xỉu"]);
+
+      // 6. Last digit Mod 3
+      methods.push(["Last Digit Mod 3", lastDigit % 3 === 2 ? "Tài" : "Xỉu"]);
+
+      // 7. Pattern Check (giả định X xuất hiện nhiều thì đảo T)
+      methods.push(["Pattern Check", (lastDigit % 4 === 0) ? "Tài" : "Xỉu"]);
+
+      // 8. Digit Weight
+      let weighted = digits.reduce((s, d, i) => s + d*(i+1), 0);
+      methods.push(["Digit Weight Mod 2", weighted % 2 ? "Tài" : "Xỉu"]);
+
+      // 9. Fold Mod 9
+      methods.push(["Fold Mod 9", total % 9 >= 5 ? "Tài" : "Xỉu"]);
+
+      // 10. Prime Count
+      let primeCount = digits.filter(d => isPrime(d)).length;
+      methods.push(["Prime Count Parity", primeCount % 2 ? "Tài" : "Xỉu"]);
+
+      // Xuất ra bảng
+      let html = "<table><tr><th>Phương pháp</th><th>Dự đoán</th></tr>";
+      methods.forEach(m => {
+        html += `<tr><td>${m[0]}</td><td>${m[1]}</td></tr>`;
+      });
+      html += "</table>";
+      document.getElementById("results").innerHTML = html;
+    }
+  </script>
+</body>
+</html>
